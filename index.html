@@ -200,6 +200,52 @@
         #projectModal {
             z-index: 3000 !important;
         }
+
+        /* --- КАСТОМНОЕ ОКНО УВЕДОМЛЕНИЙ --- */
+        .custom-alert {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .custom-alert.active {
+            display: flex;
+        }
+        .custom-alert-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 24px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            animation: alertPop 0.2s ease;
+        }
+        @keyframes alertPop {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .custom-alert-box p {
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        .custom-alert-box button {
+            background: var(--accent2);
+            color: #0f0f13;
+            border: none;
+            padding: 9px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body class="locked">
@@ -303,6 +349,14 @@
             <button class="btn-cancel" onclick="closeRegisterModal()">Отмена</button>
             <button class="btn-create" onclick="submitRegister()">Создать</button>
         </div>
+    </div>
+</div>
+
+<!-- Кастомное окно уведомлений -->
+<div class="custom-alert" id="customAlert">
+    <div class="custom-alert-box">
+        <p id="customAlertText"></p>
+        <button onclick="closeCustomAlert()">ОК</button>
     </div>
 </div>
 
@@ -430,13 +484,23 @@
         document.getElementById('lockedOverlay').classList.toggle('active', locked);
     }
 
+    // --- КАСТОМНОЕ УВЕДОМЛЕНИЕ ВМЕСТО alert() ---
+    function showCustomAlert(text) {
+        document.getElementById('customAlertText').textContent = text;
+        document.getElementById('customAlert').classList.add('active');
+    }
+
+    function closeCustomAlert() {
+        document.getElementById('customAlert').classList.remove('active');
+    }
+
     function loginFromLock() {
         const nick = document.getElementById('lockLoginInput').value.trim().toLowerCase();
         const pass = document.getElementById('lockPasswordInput').value;
-        if (!nick) return alert('Введи логин!');
-        if (!pass) return alert('Введи пароль!');
-        if (!users[nick]) return alert('Аккаунт не найден.');
-        if (users[nick].password !== pass) return alert('Неверный пароль!');
+        if (!nick) return showCustomAlert('Введи логин!');
+        if (!pass) return showCustomAlert('Введи пароль!');
+        if (!users[nick]) return showCustomAlert('Аккаунт не найден.');
+        if (users[nick].password !== pass) return showCustomAlert('Неверный пароль!');
         currentUser = nick;
         save();
         updateLockState();
@@ -444,16 +508,16 @@
         renderProjects();
         renderCabinet();
         renderMessages();
-        alert('Добро пожаловать, ' + nick + '!');
+        showCustomAlert('Добро пожаловать, ' + nick + '!');
     }
 
     function login() {
         const nick = document.getElementById('loginInput').value.trim().toLowerCase();
         const pass = document.getElementById('passwordInput').value;
-        if (!nick) return alert('Введи логин!');
-        if (!pass) return alert('Введи пароль!');
-        if (!users[nick]) return alert('Аккаунт не найден.');
-        if (users[nick].password !== pass) return alert('Неверный пароль!');
+        if (!nick) return showCustomAlert('Введи логин!');
+        if (!pass) return showCustomAlert('Введи пароль!');
+        if (!users[nick]) return showCustomAlert('Аккаунт не найден.');
+        if (users[nick].password !== pass) return showCustomAlert('Неверный пароль!');
         currentUser = nick;
         save();
         updateLockState();
@@ -461,7 +525,7 @@
         renderProjects();
         renderCabinet();
         renderMessages();
-        alert('Добро пожаловать, ' + nick + '!');
+        showCustomAlert('Добро пожаловать, ' + nick + '!');
     }
 
     function logout() {
@@ -472,7 +536,7 @@
         renderProjects();
         renderCabinet();
         renderMessages();
-        alert('Ты вышел из аккаунта.');
+        showCustomAlert('Ты вышел из аккаунта.');
     }
 
     function openRegisterModal() {
@@ -491,12 +555,12 @@
         const pass = document.getElementById('regPassword').value;
         const pass2 = document.getElementById('regPassword2').value;
 
-        if (!nick) return alert('Введи логин!');
-        if (nick.length < 3) return alert('Логин должен быть хотя бы 3 символа!');
-        if (!pass) return alert('Введи пароль!');
-        if (pass.length < 3) return alert('Пароль должен быть хотя бы 3 символа!');
-        if (pass !== pass2) return alert('Пароли не совпадают!');
-        if (users[nick]) return alert('Такой логин уже занят.');
+        if (!nick) return showCustomAlert('Введи логин!');
+        if (nick.length < 3) return showCustomAlert('Логин должен быть хотя бы 3 символа!');
+        if (!pass) return showCustomAlert('Введи пароль!');
+        if (pass.length < 3) return showCustomAlert('Пароль должен быть хотя бы 3 символа!');
+        if (pass !== pass2) return showCustomAlert('Пароли не совпадают!');
+        if (users[nick]) return showCustomAlert('Такой логин уже занят.');
 
         ensureUser(nick);
         users[nick].password = pass;
@@ -508,7 +572,7 @@
         renderProjects();
         renderCabinet();
         renderMessages();
-        alert('Аккаунт ' + nick + ' создан! Ты вошёл.');
+        showCustomAlert('Аккаунт ' + nick + ' создан! Ты вошёл.');
     }
 
     function renderUserBadge() {
@@ -559,7 +623,7 @@
     }
 
     function activateProject(id) {
-        if (!currentUser) return alert('Сначала войди!');
+        if (!currentUser) return showCustomAlert('Сначала войди!');
         users[currentUser].unlocked.push(id);
         save();
         renderProjects();
@@ -605,13 +669,13 @@
     }
 
     function sendMessage() {
-        if (!currentUser) return alert('Сначала войди!');
+        if (!currentUser) return showCustomAlert('Сначала войди!');
         const to = document.getElementById('msgRecipient').value.trim().toLowerCase();
         const text = document.getElementById('msgText').value.trim();
-        if (!to) return alert('Введи логин получателя!');
-        if (to === currentUser) return alert('Себе нельзя!');
-        if (!users[to]) return alert('Такого аккаунта нет!');
-        if (!text) return alert('Введи текст сообщения!');
+        if (!to) return showCustomAlert('Введи логин получателя!');
+        if (to === currentUser) return showCustomAlert('Себе нельзя!');
+        if (!users[to]) return showCustomAlert('Такого аккаунта нет!');
+        if (!text) return showCustomAlert('Введи текст сообщения!');
         users[to].messages = users[to].messages || [];
         users[to].messages.push({ from: currentUser, to, text });
         users[currentUser].messages = users[currentUser].messages || [];
@@ -620,7 +684,7 @@
         document.getElementById('msgRecipient').value = '';
         document.getElementById('msgText').value = '';
         renderMessages();
-        alert('Сообщение отправлено!');
+        showCustomAlert('Сообщение отправлено!');
     }
 
     function renderCabinet() {
